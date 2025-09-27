@@ -1,0 +1,127 @@
+<!DOCTYPE html><html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>مدیریت نوبت‌ها | MedBot</title>
+  <style>
+    body {
+      font-family: Tahoma, sans-serif;
+      background: #f0f4f8;
+      padding: 15px;
+      direction: rtl;
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    header {
+      background: #0d47a1;
+      color: white;
+      padding: 15px;
+      border-radius: 8px;
+      width: 100%;
+      max-width: 900px;
+      font-size: 24px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    #search-box {
+      width: 100%;
+      max-width: 900px;
+      margin-bottom: 15px;
+      padding: 10px;
+      font-size: 16px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+    table {
+      width: 100%;
+      max-width: 900px;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    th, td {
+      padding: 12px 8px;
+      border-bottom: 1px solid #ddd;
+      text-align: center;
+      font-size: 14px;
+    }
+    th {
+      background-color: #eeeeee;
+      font-weight: 600;
+    }
+    tr:hover {
+      background-color: #f1f1f1;
+    }
+    .delete-btn {
+      background-color: #d32f2f;
+      color: white;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header>مدیریت نوبت‌های ثبت‌شده</header>  <input type="text" id="search-box" placeholder="جستجو بر اساس نام یا کد ملی..." />  <table id="appointment-table">
+    <thead>
+      <tr>
+        <th>نام</th>
+        <th>نام پدر</th>
+        <th>کد ملی</th>
+        <th>تلفن</th>
+        <th>تاریخ</th>
+        <th>ساعت</th>
+        <th>حذف</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>  <script>
+    let appointments = JSON.parse(localStorage.getItem('appointments') || '[]');
+    const tbody = document.querySelector('#appointment-table tbody');
+
+    function renderTable(data) {
+      tbody.innerHTML = '';
+      data.forEach((app, index) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${app.fullname}</td>
+          <td>${app.father}</td>
+          <td>${app.code}</td>
+          <td>${app.phone}</td>
+          <td>${app.date}</td>
+          <td>${app.time}</td>
+          <td><button class="delete-btn" data-index="${index}">حذف</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    renderTable(appointments);
+
+    // حذف نوبت
+    tbody.addEventListener('click', e => {
+      if(e.target.classList.contains('delete-btn')) {
+        const index = e.target.dataset.index;
+        if(confirm('آیا مطمئن هستید؟')) {
+          appointments.splice(index, 1);
+          localStorage.setItem('appointments', JSON.stringify(appointments));
+          renderTable(appointments);
+        }
+      }
+    });
+
+    // جستجو
+    document.getElementById('search-box').addEventListener('input', e => {
+      const query = e.target.value.trim();
+      const filtered = appointments.filter(app =>
+        app.fullname.includes(query) || app.code.includes(query)
+      );
+      renderTable(filtered);
+    });
+  </script></body>
+</html>

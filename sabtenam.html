@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<title>ثبت‌نام Medbot</title>
+<style>
+  body {
+    font-family: Tahoma, sans-serif;
+    margin: 0; padding: 0;
+    background: #f0f0f0;
+    color: #222;
+    transition: background 0.3s, color 0.3s;
+  }
+  body.dark {
+    background: #0f172a;
+    color: #eee;
+  }
+  .container {
+    width: 400px;
+    margin: 50px auto;
+    background: #fff;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 0 15px rgba(0,0,0,0.1);
+    transition: background 0.3s, color 0.3s;
+  }
+  body.dark .container {
+    background: #2d2d2d;
+    box-shadow: 0 0 15px rgba(255,0,0,0.3);
+  }
+  h2 {
+    text-align: center;
+    color: #e11d48;
+  }
+  input[type="text"],
+  input[type="password"],
+  input[type="tel"] {
+    width: 100%;
+    padding: 10px;
+    margin: 6px 0;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    box-sizing: border-box;
+    transition: border-color 0.3s;
+  }
+  body.dark input[type="text"],
+  body.dark input[type="password"],
+  body.dark input[type="tel"] {
+    border: 1px solid #555;
+    background: #444;
+    color: #eee;
+  }
+  input[type="text"]:focus,
+  input[type="password"]:focus,
+  input[type="tel"]:focus {
+    border-color: #e11d48;
+    outline: none;
+  }
+  button {
+    width: 100%;
+    background: #e11d48;
+    color: white;
+    border: none;
+    padding: 10px;
+    border-radius: 8px;
+    margin-top: 10px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+  button:hover {
+    background: #be123c;
+  }
+  label {
+    display: block;
+    margin-top: 10px;
+  }
+  .checkbox {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 10px;
+  }
+  a {
+    color: #38bdf8;
+    text-decoration: none;
+  }
+  /* تم سوییچر */
+  .theme-switch-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+  }
+  .theme-switch {
+    position: relative;
+    display: inline-block;
+    width: 50px;
+    height: 24px;
+  }
+  .theme-switch input {
+    display:none;
+  }
+  .slider {
+    position: absolute;
+    cursor: pointer;
+    background-color: #ccc;
+    border-radius: 24px;
+    top: 0; left: 0; right: 0; bottom: 0;
+    transition: .4s;
+  }
+  .slider:before {
+    position: absolute;
+    content: "";
+    height: 20px; width: 20px;
+    left: 2px;
+    bottom: 2px;
+    background-color: white;
+    border-radius: 50%;
+    transition: .4s;
+  }
+  input:checked + .slider {
+    background-color: #e11d48;
+  }
+  input:checked + .slider:before {
+    transform: translateX(26px);
+  }
+
+  /* مودال کد تأیید */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    top:0; left:0; width: 100vw; height: 100vh;
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(4px);
+    justify-content: center;
+    align-items: center;
+  }
+  .modal-overlay.active {
+    display: flex;
+  }
+  .modal {
+    background: #1f2937;
+    padding: 30px 25px;
+    border-radius: 16px;
+    box-shadow: 0 0 30px #e11d48;
+    color: #eee;
+    width: 320px;
+    text-align: center;
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    animation: popIn 0.3s ease forwards;
+    position: relative;
+  }
+  @keyframes popIn {
+    0% {opacity: 0; transform: scale(0.8);}
+    100% {opacity: 1; transform: scale(1);}
+  }
+  .modal h3 {
+    margin-bottom: 15px;
+  }
+  .code-display {
+    font-size: 48px;
+    letter-spacing: 14px;
+    font-weight: 900;
+    color: #e11d48;
+    margin-bottom: 25px;
+    text-shadow:
+      0 0 6px #e11d48,
+      0 0 12px #f87171,
+      0 0 18px #f87171;
+    font-family: 'Courier New', Courier, monospace;
+  }
+  .modal input {
+    width: 100%;
+    padding: 12px;
+    font-size: 20px;
+    border-radius: 10px;
+    border: none;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  .modal button {
+    background: #e11d48;
+    border-radius: 10px;
+    font-size: 18px;
+    padding: 12px;
+    border: none;
+    cursor: pointer;
+    width: 100%;
+    color: white;
+    font-weight: bold;
+    transition: background 0.3s;
+  }
+  .modal button:hover {
+    background: #be123c;
+  }
+  .modal .close-btn {
+    position: absolute;
+    right: 12px;
+    top: 12px;
+    background: transparent;
+    border: none;
+    font-size: 28px;
+    color: #f87171;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+  <div class="theme-switch-wrapper">
+    <label class="theme-switch" for="checkbox">
+      <input type="checkbox" id="checkbox" />
+      <span class="slider"></span>
+    </label>
+    <span style="margin-right:10px;">تم تاریک / روشن</span>
+  </div>
+
+  <div class="container" id="register">
+    <h2>ثبت‌نام در Medbot</h2>
+    <form id="registerForm">
+      <label>نام کاربری:</label>
+      <input type="text" id="username" required />
+
+      <label>رمز عبور:</label>
+      <input type="password" id="password" required />
+
+      <label>تأیید رمز عبور:</label>
+      <input type="password" id="confirmPassword" required />
+
+      <label>نام:</label>
+      <input type="text" id="firstName" required />
+
+      <label>نام خانوادگی:</label>
+      <input type="text" id="lastName" required />
+
+      <label>شماره تماس:</label>
+      <input type="tel" id="phone" required placeholder="مثال: 09123456789" />
+
+      <div class="checkbox">
+        <input type="checkbox" id="agree" required />
+        <label for="agree">با شرایط و قوانین موافقم</label>
+      </div>
+
+      <button type="submit">ثبت‌نام</button>
+    </form>
+
+    <p style="text-align:center; margin-top: 15px;">
+      <a href="vorod.html">ورود</a>قبلاً ثبت‌نام کرده‌اید؟        
+    </p>
+  </div>
+
+  <!-- مودال کد تأیید -->
+  <div class="modal-overlay" id="codeModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="close-btn" id="closeModal" aria-label="بستن مودال">&times;</button>
+      <h3 id="modalTitle">کد تأیید ارسال شد</h3>
+      <div class="code-display" id="animatedCode">0000</div>
+      <input type="text" id="codeInput" maxlength="4" placeholder="کد ۴ رقمی را وارد کنید" aria-label="کد تأیید" />
+      <button id="verifyCodeBtn">تأیید کد</button>
+    </div>
+  </div>
+
+  <script>
+    // تم تاریک / روشن
+    const toggleSwitch = document.getElementById('checkbox');
+    const body = document.body;
+
+    toggleSwitch.addEventListener('change', () => {
+      if(toggleSwitch.checked) {
+        body.classList.add('dark');
+      } else {
+        body.classList.remove('dark');
+      }
+    });
+
+    // مودال و کد تأیید
+    const codeModal = document.getElementById('codeModal');
+    const animatedCodeElem = document.getElementById('animatedCode');
+    const codeInput = document.getElementById('codeInput');
+    const verifyCodeBtn = document.getElementById('verifyCodeBtn');
+    const closeModalBtn = document.getElementById('closeModal');
+
+    let generatedCode = '';
+
+    function playSound() {
+      const audioCtx = new AudioContext();
+      const oscillator = audioCtx.createOscillator();
+      oscillator.type = 'triangle';
+      oscillator.frequency.setValueAtTime(440, audioCtx.currentTime); // A4
+      oscillator.connect(audioCtx.destination);
+      oscillator.start();
+
+      setTimeout(() => {
+        oscillator.stop();
+        audioCtx.close();
+      }, 300);
+    }
+
+    function animateCode(code) {
+      let index = 0;
+      animatedCodeElem.textContent = '';
+      const interval = setInterval(() => {
+        animatedCodeElem.textContent += code[index];
+        playSound();
+        index++;
+        if(index >= code.length) clearInterval(interval);
+      }, 400);
+    }
+
+    function openModal(code) {
+      generatedCode = code;
+      codeInput.value = '';
+      codeModal.classList.add('active');
+      animateCode(code);
+      codeInput.focus();
+    }
+
+    function closeModal() {
+      codeModal.classList.remove('active');
+    }
+
+    closeModalBtn.onclick = closeModal;
+    codeModal.onclick = (e) => {
+      if(e.target === codeModal) closeModal();
+    }
+
+    // فرم ثبت‌نام و تأیید کد
+    document.getElementById('registerForm').addEventListener('submit', function(e){
+      e.preventDefault();
+
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+      const confirmPassword = document.getElementById('confirmPassword').value;
+      const firstName = document.getElementById('firstName').value.trim();
+      const lastName = document.getElementById('lastName').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const agree = document.getElementById('agree').checked;
+
+      if(!/^09\d{9}$/.test(phone)) {
+        alert('شماره تماس معتبر نیست.');
+        return;
+      }
+      if(!agree) {
+        alert('برای ثبت‌نام باید با شرایط و قوانین موافقت کنید.');
+        return;
+      }
+      if(password !== confirmPassword) {
+        alert('رمز عبور و تأیید آن مطابقت ندارند.');
+        return;
+      }
+      if(password.length < 6) {
+        alert('رمز عبور باید حداقل ۶ کاراکتر باشد.');
+        return;
+      }
+
+      // تولید کد تأیید ۴ رقمی
+      const code = Math.floor(1000 + Math.random() * 9000).toString();
+
+      openModal(code);
+
+      verifyCodeBtn.onclick = () => {
+        if(codeInput.value === generatedCode){
+          // ذخیره اطلاعات در localStorage
+          let users = JSON.parse(localStorage.getItem('users') || '{}');
+          if(users[username]){
+            alert('این نام کاربری قبلاً ثبت‌نام شده است.');
+            closeModal();
+            return;
+          }
+
+          users[username] = { username, password, firstName, lastName, phone };
+          localStorage.setItem('users', JSON.stringify(users));
+          alert('ثبت‌نام با موفقیت انجام شد!');
+          closeModal();
+          window.location.href = 'vorod.html';
+        } else {
+          alert('کد تأیید اشتباه است.');
+        }
+      };
+    });
+  </script>
+</body>
+</html>

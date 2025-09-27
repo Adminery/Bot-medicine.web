@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>پنل کاربری Medbot</title>
+  <style>
+    body {
+      margin: 0; padding: 0;
+      font-family: Tahoma, sans-serif;
+      background: #0f172a;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+    header {
+      background: #1e293b;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+    }
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+    .user-info img {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #e11d48;
+      cursor: pointer;
+    }
+    .user-details {
+      display: flex;
+      flex-direction: column;
+    }
+    .actions button {
+      background: #e11d48;
+      border: none;
+      color: white;
+      padding: 6px 12px;
+      margin-left: 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background 0.3s ease;
+    }
+    .actions button:hover {
+      background: #be123c;
+    }
+    main {
+      flex-grow: 1;
+      border-top: 3px solid #e11d48;
+    }
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+    .modal {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.7);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+    }
+    .modal-content {
+      background: #2d2d2d;
+      padding: 20px;
+      border-radius: 10px;
+      width: 320px;
+      box-shadow: 0 0 15px rgba(255,0,0,0.5);
+    }
+    .modal-content h3 {
+      color: #e11d48;
+      text-align: center;
+    }
+    .modal-content input {
+      width: 100%;
+      padding: 8px;
+      border-radius: 6px;
+      border: none;
+      margin-bottom: 15px;
+      font-size: 14px;
+    }
+    .modal-content button {
+      width: 100%;
+      background: #e11d48;
+      color: white;
+      border: none;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .modal-content button:hover {
+      background: #be123c;
+    }
+    .modal-close {
+      background: #444;
+      margin-top: 10px;
+    }
+    .welcome-message {
+      font-size: 18px;
+      font-weight: bold;
+      color: #e11d48;
+      text-align: center;
+      padding: 10px 0;
+      animation: welcomeAnim 1s ease-in-out;
+    }
+    @keyframes welcomeAnim {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="user-info">
+    <img src="https://i.pravatar.cc/50" id="profilePic" alt="تصویر پروفایل" title="برای تغییر عکس کلیک کنید" />
+    <input type="file" id="imageUpload" accept="image/*" style="display: none;" />
+    <div class="user-details">
+      <span id="userName">نام کاربری: ...</span>
+      <span id="userPhone">شماره تماس: ...</span>
+    </div>
+  </div>
+  <div class="actions">
+    <button id="changePhoneBtn">تغییر شماره</button>
+    <button id="changePassBtn">تغییر رمز</button>
+    <button id="logoutBtn">خروج</button>
+  </div>
+</header>
+
+<div class="welcome-message" id="welcomeMessage">خوش آمدید!</div>
+
+<main>
+  <iframe src="bott.html" title="صفحه اصلی" id="mainIframe"></iframe>
+</main>
+
+<!-- مدال تغییر شماره -->
+<div class="modal" id="phoneModal">
+  <div class="modal-content">
+    <h3>تغییر شماره تماس</h3>
+    <input type="tel" id="newPhone" placeholder="شماره جدید" pattern="09\d{9}" />
+    <button id="savePhoneBtn">ذخیره شماره</button>
+    <button class="modal-close" id="closePhoneModal">انصراف</button>
+  </div>
+</div>
+
+<!-- مدال تغییر رمز -->
+<div class="modal" id="passModal">
+  <div class="modal-content">
+    <h3>تغییر رمز عبور</h3>
+    <input type="password" id="oldPass" placeholder="رمز فعلی" />
+    <input type="password" id="newPass" placeholder="رمز جدید" />
+    <button id="savePassBtn">ذخیره رمز</button>
+    <button class="modal-close" id="closePassModal">انصراف</button>
+  </div>
+</div>
+
+<script>
+  const users = JSON.parse(localStorage.getItem('users') || '{}');
+  const username = localStorage.getItem('currentUser');
+  const user = users[username];
+
+  if (!username || !user) {
+    alert("ابتدا وارد شوید.");
+    window.location.href = "vorod.html";
+  } else {
+    document.getElementById('userName').textContent = "نام کاربری: " + username;
+    document.getElementById('userPhone').textContent = "شماره تماس: " + user.phone;
+    document.getElementById('welcomeMessage').textContent = `سلام ${username} عزیز، خوش آمدید!`;
+    if (user.profilePic) document.getElementById('profilePic').src = user.profilePic;
+  }
+
+  // آپلود تصویر پروفایل
+  document.getElementById('profilePic').onclick = () => {
+    document.getElementById('imageUpload').click();
+  };
+
+  document.getElementById('imageUpload').onchange = (e) => {
+    const file = e.target.files[0];
+    if (file && file.type.startsWith('image/')) {
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        const base64 = event.target.result;
+        user.profilePic = base64;
+        users[username] = user;
+        localStorage.setItem('users', JSON.stringify(users));
+        document.getElementById('profilePic').src = base64;
+      };
+      reader.readAsDataURL(file);
+    } else {
+      alert('فایل انتخاب‌شده معتبر نیست.');
+    }
+  };
+
+  // تغییر شماره
+  document.getElementById('changePhoneBtn').onclick = () => {
+    document.getElementById('phoneModal').style.display = 'flex';
+  };
+  document.getElementById('closePhoneModal').onclick = () => {
+    document.getElementById('phoneModal').style.display = 'none';
+  };
+  document.getElementById('savePhoneBtn').onclick = () => {
+    const newPhone = document.getElementById('newPhone').value;
+    if (newPhone.match(/^09\d{9}$/)) {
+      user.phone = newPhone;
+      users[username] = user;
+      localStorage.setItem('users', JSON.stringify(users));
+      document.getElementById('userPhone').textContent = "شماره تماس: " + newPhone;
+      document.getElementById('phoneModal').style.display = 'none';
+    } else {
+      alert('شماره تماس معتبر نیست.');
+    }
+  };
+
+  // تغییر رمز
+  document.getElementById('changePassBtn').onclick = () => {
+    document.getElementById('passModal').style.display = 'flex';
+  };
+  document.getElementById('closePassModal').onclick = () => {
+    document.getElementById('passModal').style.display = 'none';
+  };
+  document.getElementById('savePassBtn').onclick = () => {
+    const oldPass = document.getElementById('oldPass').value;
+    const newPass = document.getElementById('newPass').value;
+    if (oldPass === user.password && newPass.length >= 4) {
+      user.password = newPass;
+      users[username] = user;
+      localStorage.setItem('users', JSON.stringify(users));
+      alert('رمز عبور با موفقیت تغییر کرد.');
+      document.getElementById('passModal').style.display = 'none';
+    } else {
+      alert('رمز فعلی اشتباه است یا رمز جدید معتبر نیست.');
+    }
+  };
+
+  // خروج از حساب
+  document.getElementById('logoutBtn').onclick = () => {
+    localStorage.removeItem('currentUser');
+    window.location.href = 'vorod.html';
+  };
+</script>
+
+</body>
+</html>

@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+<title>ربات پزشکی | MedBot</title>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/persian-datepicker@1.2.0/dist/css/persian-datepicker.min.css" />
+<script src="https://cdn.jsdelivr.net/npm/persian-date@1.0.6/dist/persian-date.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/persian-datepicker@1.2.0/dist/js/persian-datepicker.min.js"></script>
+
+<style>
+  body {
+    margin: 0; font-family: Tahoma, sans-serif;
+    background: url('https://www.transparenttextures.com/patterns/diagnosis.png') repeat;
+    background-color: #f0f4f8;
+  }
+  .header {
+    background-color: #0d47a1; color: white;
+    padding: 15px; display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap;
+  }
+  .header h1 { margin: 0; font-size: 22px; }
+  .header a {
+    background: #1976d2; color: white; text-decoration: none;
+    padding: 8px 15px; border-radius: 6px;
+    transition: background 0.3s ease;
+    font-size: 14px; cursor: pointer;
+  }
+  .header a:hover { background: #0d47a1; }
+
+  .container {
+    max-width: 700px; margin: 20px auto; padding: 15px;
+    background: white; border-radius: 10px;
+    box-shadow: 0 0 12px rgba(0,0,0,0.1);
+  }
+  form {
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  input, select {
+    padding: 10px;
+    font-size: 16px;
+    border: 1px solid #ccc; border-radius: 6px;
+    box-sizing: border-box;
+  }
+  button {
+    background-color: #1976d2; color: white; border: none;
+    padding: 12px; border-radius: 8px; cursor: pointer;
+    font-size: 16px;
+    transition: background 0.3s ease;
+  }
+  button:hover { background-color: #0d47a1; }
+
+  .status {
+    margin-top: 15px; font-weight: bold; color: green; min-height: 28px;
+    text-align: center;
+  }
+
+  /* فرم ورود پاپ‌آپ */
+  #login-modal {
+    display: none; position: fixed; top: 0; right: 0; left: 0; bottom: 0;
+    background: rgba(0,0,0,0.5); z-index: 9999; justify-content: center; align-items: center;
+  }
+  .login-box {
+    background: white; padding: 20px; border-radius: 10px; width: 300px;
+    box-shadow: 0 0 12px rgba(0,0,0,0.3);
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .login-box h2 {
+    margin: 0; font-size: 18px; text-align: center;
+  }
+
+  /* Responsive */
+  @media (max-width: 480px) {
+    .container { margin: 10px; padding: 10px; }
+    input, select, button { font-size: 14px; padding: 10px; }
+  }
+</style>
+</head>
+<body>
+  <div class="header">
+    <h1>MedBot | ربات پزشکی</h1>
+    <a id="admin-login-btn">صفحه مدیریت نوبت‌ها</a>
+  </div>
+
+  <div class="container">
+    <form id="appointment-form" novalidate>
+      <input type="text" id="fullname" placeholder="نام و نام خانوادگی" required />
+      <input type="text" id="father" placeholder="نام پدر" required />
+      <input type="text" id="code" placeholder="کد ملی (۱۰ رقم)" required pattern="^\d{10}$" />
+      <input type="tel" id="phone" placeholder="شماره موبایل (مثال: 09123456789)" required pattern="^09\d{9}$" />
+      <input type="text" id="date" placeholder="تاریخ مراجعه (شمسی)" autocomplete="off" required />
+      <select id="time" required>
+        <option value="">انتخاب ساعت (08:00 تا 20:00)</option>
+      </select>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+        <button type="submit">ثبت نوبت</button>
+        <button type="button" id="auto-book">نوبت خودکار</button>
+        <button type="button" id="check-capacity">بررسی ظرفیت</button>
+        <button type="button" id="reset-form">افزودن کاربر جدید</button>
+      </div>
+    </form>
+    <div class="status" id="status-msg"></div>
+  </div>
+
+  <!-- فرم ورود مدیر -->
+  <div id="login-modal">
+    <div class="login-box">
+      <h2>ورود مدیر</h2>
+      <input type="text" id="admin-username" placeholder="نام کاربری" />
+      <input type="password" id="admin-password" placeholder="رمز عبور" />
+      <button id="login-confirm">ورود</button>
+      <button onclick="document.getElementById('login-modal').style.display='none'">بستن</button>
+    </div>
+  </div>
+
+<script>
+  const form = document.getElementById('appointment-form');
+  const statusMsg = document.getElementById('status-msg');
+  const timeSelect = document.getElementById('time');
+  const workingHours = [];
+  const capacities = {};
+
+  for(let h=8; h<=20; h++) {
+    let hh = h<10 ? '0'+h : h;
+    workingHours.push(`${hh}:00`);
+  }
+
+  function fillTimeOptions(disabledTimes=[]) {
+    timeSelect.innerHTML = '<option value="">انتخاب ساعت (08:00 تا 20:00)</option>';
+    workingHours.forEach(t => {
+      const option = document.createElement('option');
+      option.value = t;
+      option.textContent = t;
+      if(disabledTimes.includes(t)) option.disabled = true;
+      timeSelect.appendChild(option);
+    });
+  }
+
+  function getAppointments() {
+    return JSON.parse(localStorage.getItem('appointments') || '[]');
+  }
+
+  function saveAppointments(data) {
+    localStorage.setItem('appointments', JSON.stringify(data));
+  }
+
+  function getDisabledTimesForDate(date) {
+    const apps = getAppointments();
+    return apps.filter(a => a.date === date).map(a => a.time);
+  }
+
+  window.addEventListener('load', () => {
+    fillTimeOptions();
+  });
+
+  document.getElementById('date').addEventListener('focus', function () {
+    new persianDatepicker('#date', {
+      format: 'YYYY/MM/DD',
+      autoClose: true,
+      onSelect: function(unix) {
+        const selectedDate = document.getElementById('date').value;
+        const disabled = getDisabledTimesForDate(selectedDate);
+        fillTimeOptions(disabled);
+      }
+    });
+  });
+
+  form.addEventListener('submit', function(e) {
+    e.preventDefault();
+    const fullname = document.getElementById('fullname').value.trim();
+    const father = document.getElementById('father').value.trim();
+    const code = document.getElementById('code').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+    const date = document.getElementById('date').value.trim();
+    const time = document.getElementById('time').value;
+
+    if(!fullname || !father || !code || !phone || !date || !time) {
+      alert('لطفاً همه فیلدها را کامل کنید.');
+      return;
+    }
+
+    const appointments = getAppointments();
+
+    if (appointments.some(a => a.date === date && a.time === time)) {
+      alert('این ساعت قبلاً رزرو شده است.');
+      return;
+    }
+
+    const sameDateAppointments = appointments.filter(a => a.date === date);
+    if (sameDateAppointments.length >= 5) {
+      alert('ظرفیت این روز تکمیل شده است.');
+      return;
+    }
+
+    appointments.push({ fullname, father, code, phone, date, time });
+    saveAppointments(appointments);
+    statusMsg.textContent = `نوبت با موفقیت ثبت شد: ${date} ساعت ${time}`;
+    form.reset();
+    fillTimeOptions(getDisabledTimesForDate(date));
+  });
+
+  document.getElementById('check-capacity').addEventListener('click', () => {
+    const appointments = getAppointments();
+    const map = {};
+    appointments.forEach(app => {
+      map[app.date] = (map[app.date] || 0) + 1;
+    });
+
+    let msg = 'وضعیت ظرفیت روزها:\n';
+    Object.keys(map).forEach(date => {
+      const count = map[date];
+      msg += `${date}: ${count >= 10 ? 'تکمیل ظرفیت' : `ظرفیت باقی‌مانده: ${10 - count}`}\n`;
+    });
+
+    if (Object.keys(map).length === 0) msg = 'هیچ نوبتی ثبت نشده است.';
+    alert(msg);
+  });
+
+  document.getElementById('auto-book').addEventListener('click', () => {
+    document.getElementById('fullname').value = 'کاربر خودکار';
+    document.getElementById('father').value = 'پدر خودکار';
+    document.getElementById('code').value = '0011223344';
+    document.getElementById('phone').value = '09123456789';
+    const today = new persianDate().format('YYYY/MM/DD');
+    document.getElementById('date').value = today;
+    document.getElementById('time').value = '08:00';
+    form.requestSubmit();
+  });
+
+  document.getElementById('reset-form').addEventListener('click', () => {
+    form.reset();
+    statusMsg.textContent = '';
+    fillTimeOptions();
+  });
+
+  // مدیریت ورود مدیر
+  document.getElementById('admin-login-btn').addEventListener('click', () => {
+    document.getElementById('login-modal').style.display = 'flex';
+  });
+
+  document.getElementById('login-confirm').addEventListener('click', () => {
+    const username = document.getElementById('admin-username').value.trim();
+    const password = document.getElementById('admin-password').value.trim();
+
+    if (username === 'admin' && password === '1234') {
+      window.open('manage admin.html', '_blank');
+      document.getElementById('login-modal').style.display = 'none';
+    } else {
+      alert('شما دسترسی به این قسمت را ندارید.');
+    }
+  });
+</script>
+</body>
+</html>

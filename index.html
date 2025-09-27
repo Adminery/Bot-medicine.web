@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Medbot | نوبت‌گیری پزشکی</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      font-family: "Vazir", sans-serif;
+      background: linear-gradient(135deg, #020756, #1a1a1a);
+      color: #fff;
+      direction: rtl;
+      overflow-x: hidden;
+    }
+
+    header {
+      background: #40413d;
+      padding: 15px 30px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 4px 10px rgb(17, 17, 16);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      font-family: 'Orbitron', sans-serif;
+    }
+
+    .logo-icon {
+      width: 50px;
+      height: 50px;
+      background: linear-gradient(45deg, red, darkred);
+      border-radius: 50%;
+      margin-left: 10px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-weight: bold;
+      color: white;
+      animation: spin 3s linear infinite;
+    }
+
+    h1 {
+      font-size: 24px;
+      margin: 0;
+      color: #ff0033;
+    }
+
+    .main {
+      text-align: center;
+      margin-top: 100px;
+      padding: 20px;
+    }
+
+    .main h2 {
+      font-size: 38px;
+      color: #eee;
+      text-shadow: 0 0 10px #ff0033, 0 0 20px #ff3366;
+    }
+
+    .banner {
+      margin: 80px auto;
+      background: radial-gradient(circle at center, #080230, #0b05644f);
+      border: 2px solid #ff0033;
+      box-shadow: 0 0 20px #ff0033, 0 0 40px #ff3366;
+      padding: 40px;
+      border-radius: 20px;
+      text-align: center;
+      width: 90%;
+      max-width: 600px;
+      animation: pulseBorder 3s infinite ease-in-out;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .glow-text {
+      font-size: 24px;
+      color: #ff0033;
+      white-space: nowrap;
+      border-right: 3px solid #ff0033;
+      text-shadow: 0 0 5px #ff0033, 0 0 10px #ff3366, 0 0 20px #ff0033;
+      margin-bottom: 30px;
+      position: relative;
+      display: inline-block;
+      left: 0;
+      transition: left 0.02s linear;
+    }
+
+    .btn {
+      display: inline-block;
+      margin: 10px;
+      padding: 12px 24px;
+      color: white;
+      background: none;
+      border: 2px solid #ff0033;
+      border-radius: 30px;
+      font-size: 16px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: 0.3s ease;
+      box-shadow: 0 0 10px #ff0033, 0 0 20px #ff3366;
+    }
+
+    .btn:hover {
+      background-color: #ff0033;
+      box-shadow: 0 0 25px #ff0033, 0 0 50px #ff3366;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    @keyframes pulseBorder {
+      0% { box-shadow: 0 0 10px #ff0033, 0 0 20px #ff3366 }
+      100% { box-shadow: 0 0 30px #ff0033, 0 0 50px #ff3366 }
+    }
+
+    footer {
+      margin-top: 80px;
+      padding: 20px;
+      text-align: center;
+      background: #f6ff00;
+      color: #ff0000;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">
+      <div class="logo-icon">MB</div>
+      <h1>Medbot</h1>
+    </div>
+  </header>
+
+  <section class="main">
+    <h2>سامانه هوشمند نوبت‌گیری پزشکی</h2>
+  </section>
+
+  <div class="banner">
+    <!-- متن متحرک -->
+    <div id="text" class="glow-text"></div>
+
+    <!-- دکمه‌ها -->
+    <div class="button-group">
+      <a href="vorod.html" class="btn">ورود</a>
+      <a href="sabtenam.html" class="btn">ثبت‌نام</a>
+    </div>
+  </div>
+
+  <footer>
+    تمامی حقوق محفوظ است &copy; Medbot
+  </footer>
+
+  <script>
+    const fullText = "MedBot | سامانه نوبت‌گیری پیشرفته";
+    const textElem = document.getElementById("text");
+    const bannerWidth = document.querySelector(".banner").offsetWidth;
+
+    let typingIndex = 0;
+    let moveInterval;
+    let state = "typing";
+
+    function typeText() {
+      if (typingIndex <= fullText.length) {
+        textElem.textContent = fullText.slice(0, typingIndex);
+        typingIndex++;
+        setTimeout(typeText, 100);
+      } else {
+        state = "moving";
+        textElem.style.left = "0px";
+        moveText();
+      }
+    }
+
+    function moveText() {
+      let left = 0;
+      moveInterval = setInterval(() => {
+        if (state !== "moving") return;
+        left += 2;
+        textElem.style.left = `${left}px`;
+
+        if (left + textElem.offsetWidth >= bannerWidth) {
+          clearInterval(moveInterval);
+          resetCycle();
+        }
+      }, 20);
+    }
+
+    function resetCycle() {
+      state = "typing";
+      typingIndex = 0;
+      textElem.style.left = "0px";
+      textElem.textContent = "";
+      setTimeout(typeText, 1000);
+    }
+
+    typeText();
+  </script>
+
+</body>
+</html>

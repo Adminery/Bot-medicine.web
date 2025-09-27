@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>ورود به Medbot</title>
+  <style>
+    body {
+      background: linear-gradient(to right, #0f172a, #1e293b);
+      font-family: Tahoma, sans-serif;
+      color: #fff;
+      margin: 0; padding: 0;
+    }
+    .container {
+      width: 400px;
+      margin: 50px auto;
+      background: #2d2d2d;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 0 15px rgba(255,0,0,0.3);
+    }
+    h2 {
+      text-align: center;
+      color: #e11d48;
+    }
+    input[type="text"], input[type="password"] {
+      width: 100%;
+      padding: 10px;
+      margin: 6px 0;
+      border: none;
+      border-radius: 8px;
+    }
+    button {
+      width: 100%;
+      background: #e11d48;
+      color: white;
+      border: none;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    button:hover { background: #be123c; }
+
+    .links {
+      text-align: center;
+      margin-top: 15px;
+    }
+    .links a {
+      color: #38bdf8;
+      text-decoration: none;
+      margin: 0 5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>ورود به Medbot</h2>
+    <form id="loginForm">
+      <label>نام کاربری:</label>
+      <input type="text" id="username" required>
+
+      <label>رمز عبور:</label>
+      <input type="password" id="password" required>
+
+      <button type="submit">ورود</button>
+    </form>
+
+    <div class="links">
+      <a href="forgot-password.html">فراموشی رمز عبور</a>
+      |
+      <a href="register.html">ثبت‌نام</a>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('loginForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+
+      let users = JSON.parse(localStorage.getItem('users') || '{}');
+
+      if (!users[username]) {
+        alert('نام کاربری یافت نشد.');
+        return;
+      }
+
+      if (users[username].password !== password) {
+        alert('رمز عبور اشتباه است.');
+        return;
+      }
+
+      localStorage.setItem('currentUser', username);
+      alert('ورود موفقیت‌آمیز بود!');
+      window.location.href = 'userpanel.html';
+    });
+  </script>
+</body>
+</html>
